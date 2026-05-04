@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daiva /// Web3 Developer Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f5f0;
+            --accent: #c8f542;
+            --accent-dim: #a8d930;
+            --gray-mid: #888880;
+            --gray-light: #e8e8e0;
+            --card-bg: #141414;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Sora', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .playfair { font-family: 'Playfair Display', serif; }
+        .mono { font-family: 'Space Mono', monospace; }
+
+        /* Animated grid background */
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(200,245,66,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200,245,66,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Glow effect */
+        .glow-accent {
+            box-shadow: 0 0 40px rgba(200,245,66,0.25), 0 0 80px rgba(200,245,66,0.1);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 30px rgba(200,245,66,0.4);
+        }
+
+        /* Noise texture overlay */
+        .noise::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.4;
+        }
+
+        /* Hero accent blob */
+        .hero-blob {
+            background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(200,245,66,0.12) 0%, transparent 70%);
+        }
+
+        /* Fade in animation */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(200,245,66,0.3); }
+            50% { box-shadow: 0 0 40px rgba(200,245,66,0.6); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes scanline {
+            0% { top: -100%; }
+            100% { top: 200%; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.7s ease forwards; }
+        .animate-fade-up-delay-1 { animation: fadeUp 0.7s ease 0.15s both; }
+        .animate-fade-up-delay-2 { animation: fadeUp 0.7s ease 0.3s both; }
+        .animate-fade-up-delay-3 { animation: fadeUp 0.7s ease 0.45s both; }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+        /* Button styles */
+        .btn-primary {
+            background: var(--accent);
+            color: var(--black);
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(200,245,66,0.3);
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(200,245,66,0.4);
+            color: var(--accent);
+            font-weight: 600;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(200,245,66,0.08);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            color: var(--white);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid rgba(245,245,240,0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-ghost:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Card styles */
+        .card-dark {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+        .card-dark:hover {
+            border-color: rgba(200,245,66,0.25);
+            transform: translateY(-4px);
+        }
+
+        /* Nav */
+        .nav-link {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+            transition: color 0.2s ease;
+        }
+        .nav-link:hover { color: var(--white); }
+
+        /* Section tag */
+        .section-tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+            padding-left: 0.6rem;
+        }
+
+        /* Stat counter */
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        /* Feature icon */
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(200,245,66,0.08);
+            border: 1px solid rgba(200,245,66,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Image overlay effect */
+        .img-overlay {
+            position: relative;
+            overflow: hidden;
+        }
+        .img-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(200,245,66,0.15) 0%, transparent 50%);
+            z-index: 1;
+        }
+        .img-overlay img {
+            transition: transform 0.5s ease;
+        }
+        .img-overlay:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Pricing badge */
+        .badge {
+            background: rgba(200,245,66,0.12);
+            color: var(--accent);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(200,245,66,0.3);
+        }
+
+        /* Scanline effect on hero image */
+        .scanline-wrap {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanline-wrap::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(transparent, rgba(200,245,66,0.15), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Horizontal divider */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+
+        /* Ticker */
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-wrap { overflow: hidden; }
+        .ticker-inner {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker 18s linear infinite;
+        }
+
+        /* Mobile menu */
+        .mobile-menu { display: none; }
+        @media (max-width: 768px) {
+            .mobile-menu.open { display: flex; }
+        }
+    </style>
+</head>
+
+<body class="noise grid-bg min-h-screen">
+
+    <!-- ===== NAVIGATION ===== -->
+    <header class="fixed top-0 left-0 right-0 z-50" style="background: rgba(10,10,10,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="#" class="playfair font-bold text-xl tracking-tight" style="color: var(--white);">
+                    Daiva <span style="color: var(--accent)">///</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#tentang" class="nav-link">Tentang</a>
+                    <a href="#fitur" class="nav-link">Fitur</a>
+                    <a href="#tim" class="nav-link">Tim</a>
+                    <a href="#harga" class="nav-link">Harga</a>
+                    <a href="#blog" class="nav-link">Blog</a>
+                </nav>
+
+                <!-- CTA buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <a href="#" class="btn-ghost py-1 text-sm">Masuk</a>
+                    <a href="#mulai" class="btn-primary py-2 px-5 rounded-full text-xs">Mulai Gratis →</a>
+                </div>
+
+                <!-- Mobile hamburger -->
+                <button class="md:hidden text-white" onclick="document.getElementById('mobileMenu').classList.toggle('open')" style="color: var(--white);">
+                    <i class="bi bi-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu flex-col px-6 pb-6 pt-2 gap-4" style="background: var(--card-bg); border-top: 1px solid rgba(255,255,255,0.05);">
+            <a href="#tentang" class="nav-link py-2">Tentang</a>
+            <a href="#fitur" class="nav-link py-2">Fitur</a>
+            <a href="#tim" class="nav-link py-2">Tim</a>
+            <a href="#harga" class="nav-link py-2">Harga</a>
+            <a href="#blog" class="nav-link py-2">Blog</a>
+            <a href="#mulai" class="btn-primary py-2 px-5 rounded-full text-center mt-2">Mulai Gratis →</a>
+        </div>
+    </header>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-blob relative min-h-screen flex items-center pt-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 w-full">
+            <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+
+                <!-- Text content -->
+                <div class="w-full lg:w-1/2 flex flex-col gap-6">
+                    <div class="animate-fade-up">
+                        <span class="section-tag">Web3 Developer Platform</span>
+                    </div>
+                    <h1 class="playfair font-black text-4xl sm:text-5xl xl:text-7xl leading-tight animate-fade-up-delay-1" style="color: var(--white);">
+                        Build the<br>
+                        <span style="color: var(--accent);" class="glow-text italic">decentralized</span><br>
+                        future
+                    </h1>
+                    <p class="text-sm sm:text-base leading-relaxed animate-fade-up-delay-2" style="color: var(--gray-mid); max-width: 480px;">
+                        Daiva adalah platform terdesentralisasi yang memungkinkan developer membangun, 
+                        mengelola, dan menskalakan aplikasi Web3 dengan mudah. Bergabunglah dengan ribuan 
+                        developer yang sudah mempercayakan proyek mereka kepada kami.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3 animate-fade-up-delay-3">
+                        <a href="#mulai" class="btn-primary py-3 px-8 rounded-full text-sm text-center animate-pulse-glow">
+                            Mulai Sekarang →
+                        </a>
+                        <a href="#fitur" class="btn-secondary py-3 px-8 rounded-full text-sm text-center">
+                            Lihat Fitur
+                        </a>
+                    </div>
+                    <!-- Trust badges -->
+                    <div class="flex items-center gap-4 mt-2 animate-fade-up-delay-3">
+                        <div class="flex -space-x-2">
+                            <img class="w-8 h-8 rounded-full border-2 object-cover" style="border-color: var(--black);" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=40" alt="user">
+                            <img class="w-8 h-8 rounded-full border-2 object-cover" style="border-color: var(--black);" src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=40" alt="user">
+                            <img class="w-8 h-8 rounded-full border-2 object-cover" style="border-color: var(--black);" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40" alt="user">
+                        </div>
+                        <p class="text-xs" style="color: var(--gray-mid);">
+                            <span style="color: var(--white);">5,000+</span> developer aktif bergabung
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="w-full lg:w-1/2 animate-float">
+                    <div class="scanline-wrap img-overlay rounded-2xl overflow-hidden" style="border: 1px solid rgba(200,245,66,0.15);">
+                        <img
+                            src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700"
+                            alt="Developer coding on Web3 platform"
+                            class="w-full h-72 sm:h-96 object-cover"
+                            style="filter: saturate(0.6) brightness(0.8);"
+                        >
+                        <!-- Floating label on image -->
+                        <div class="absolute bottom-4 left-4 right-4 z-10">
+                            <div class="rounded-xl p-3 flex items-center gap-3" style="background: rgba(10,10,10,0.85); border: 1px solid rgba(200,245,66,0.2); backdrop-filter: blur(10px);">
+                                <div class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></div>
+                                <span class="mono text-xs" style="color: var(--gray-mid);">
+                                    <span style="color: var(--accent);">System:</span> 1,247 dApps deployed today
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== TICKER ===== -->
+    <div class="ticker-wrap py-3" style="background: var(--accent); overflow: hidden;">
+        <div class="ticker-inner mono text-xs font-bold" style="color: var(--black); letter-spacing: 0.05em;">
+            <span class="mx-8">ETHEREUM</span><span class="mx-4">★</span>
+            <span class="mx-8">POLYGON</span><span class="mx-4">★</span>
+            <span class="mx-8">SOLANA</span><span class="mx-4">★</span>
+            <span class="mx-8">BNB CHAIN</span><span class="mx-4">★</span>
+            <span class="mx-8">AVALANCHE</span><span class="mx-4">★</span>
+            <span class="mx-8">WEB3 NATIVE</span><span class="mx-4">★</span>
+            <span class="mx-8">SMART CONTRACT</span><span class="mx-4">★</span>
+            <span class="mx-8">DECENTRALIZED</span><span class="mx-4">★</span>
+            <!-- duplicate for seamless loop -->
+            <span class="mx-8">ETHEREUM</span><span class="mx-4">★</span>
+            <span class="mx-8">POLYGON</span><span class="mx-4">★</span>
+            <span class="mx-8">SOLANA</span><span class="mx-4">★</span>
+            <span class="mx-8">BNB CHAIN</span><span class="mx-4">★</span>
+            <span class="mx-8">AVALANCHE</span><span class="mx-4">★</span>
+            <span class="mx-8">WEB3 NATIVE</span><span class="mx-4">★</span>
+            <span class="mx-8">SMART CONTRACT</span><span class="mx-4">★</span>
+            <span class="mx-8">DECENTRALIZED</span><span class="mx-4">★</span>
+        </div>
+    </div>
+
+    <!-- ===== STATS SECTION ===== -->
+    <section class="py-20" id="tentang">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="stat-value">5K+</div>
+                    <p class="text-xs mt-1" style="color: var(--gray-mid); font-family: 'Space Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase;">Developer Aktif</p>
+                </div>
+                <div class="text-center">
+                    <div class="stat-value">12K</div>
+                    <p class="text-xs mt-1" style="color: var(--gray-mid); font-family: 'Space Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase;">dApps Deployed</p>
+                </div>
+                <div class="text-center">
+                    <div class="stat-value">99%</div>
+                    <p class="text-xs mt-1" style="color: var(--gray-mid); font-family: 'Space Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase;">Uptime</p>
+                </div>
+                <div class="text-center">
+                    <div class="stat-value">5</div>
+                    <p class="text-xs mt-1" style="color: var(--gray-mid); font-family: 'Space Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase;">Blockchain Chains</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== FITUR SECTION ===== -->
+    <section class="py-24" id="fitur">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col lg:flex-row gap-16 items-start">
+
+                <!-- Left sticky heading -->
+                <div class="w-full lg:w-5/12 lg:sticky lg:top-28">
+                    <span class="section-tag">Platform Tools</span>
+                    <h2 class="playfair font-black text-4xl sm:text-5xl mt-6 leading-tight" style="color: var(--white);">
+                        Semua yang kamu butuhkan, dalam satu platform
+                    </h2>
+                    <p class="mt-4 text-sm leading-relaxed" style="color: var(--gray-mid);">
+                        Dari smart contract deployment hingga analytics dashboard, Daiva menyediakan 
+                        ekosistem lengkap untuk membangun aplikasi Web3 profesional.
+                    </p>
+                    <div class="mt-8 flex gap-3">
+                        <a href="#mulai" class="btn-primary py-3 px-6 rounded-full text-xs">
+                            Coba Gratis
+                        </a>
+                        <a href="#" class="btn-secondary py-3 px-6 rounded-full text-xs">
+                            Lihat Docs
+                        </a>
+                    </div>
+
+                    <!-- Feature image -->
+                    <div class="mt-10 img-overlay rounded-xl overflow-hidden hidden lg:block" style="border: 1px solid rgba(255,255,255,0.06);">
+                        <img
+                            src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=500"
+                            alt="Blockchain technology"
+                            class="w-full h-48 object-cover"
+                            style="filter: saturate(0.5) brightness(0.7);"
+                        >
+                    </div>
+                </div>
+
+                <!-- Right features list -->
+                <div class="w-full lg:w-7/12 flex flex-col gap-4">
+
+                    <div class="card-dark rounded-2xl p-6 flex gap-4 items-start">
+                        <div class="feature-icon"><i class="bi bi-wallet2"></i></div>
+                        <div>
+                            <h3 class="font-semibold text-base" style="color: var(--white);">Wallet Connect</h3>
+                            <p class="text-sm mt-1 leading-relaxed" style="color: var(--gray-mid);">Integrasi dompet Web3 yang mudah — MetaMask, WalletConnect, Coinbase Wallet, dan lebih dari 200 provider lainnya dalam satu SDK.</p>
+                            <a href="#" class="btn-ghost text-xs mt-3 inline-block">Lihat dokumentasi →</a>
+                        </div>
+                    </div>
+
+                    <div class="card-dark rounded-2xl p-6 flex gap-4 items-start">
+                        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                        <div>
+                            <h3 class="font-semibold text-base" style="color: var(--white);">Smart Contract Deploy</h3>
+                            <p class="text-sm mt-1 leading-relaxed" style="color: var(--gray-mid);">Deploy dan verifikasi kontrak pintar di berbagai chain hanya dengan beberapa baris kode. Audit otomatis dan gas optimization bawaan.</p>
+                            <a href="#" class="btn-ghost text-xs mt-3 inline-block">Lihat dokumentasi →</a>
+                        </div>
+                    </div>
+
+                    <div class="card-dark rounded-2xl p-6 flex gap-4 items-start">
+                        <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+                        <div>
+                            <h3 class="font-semibold text-base" style="color: var(--white);">Analytics Dashboard</h3>
+                            <p class="text-sm mt-1 leading-relaxed" style="color: var(--gray-mid);">Pantau performa aplikasi, on-chain events, dan user activity secara real-time dengan dashboard interaktif yang dapat dikustomisasi.</p>
+                            <a href="#" class="btn-ghost text-xs mt-3 inline-block">Lihat dokumentasi →</a>
+                        </div>
+                    </div>
+
+                    <div class="card-dark rounded-2xl p-6 flex gap-4 items-start">
+                        <div class="feature-icon"><i class="bi bi-code-slash"></i></div>
+                        <div>
+                            <h3 class="font-semibold text-base" style="color: var(--white);">SDK & REST API</h3>
+                            <p class="text-sm mt-1 leading-relaxed" style="color: var(--gray-mid);">SDK modern untuk JavaScript, Python, Go, dan Rust. Dokumentasi lengkap, playground interaktif, dan rate limit yang generous untuk developer.</p>
+                            <a href="#" class="btn-ghost text-xs mt-3 inline-block">Lihat dokumentasi →</a>
+                        </div>
+                    </div>
+
+                    <div class="card-dark rounded-2xl p-6 flex gap-4 items-start">
+                        <div class="feature-icon"><i class="bi bi-lock"></i></div>
+                        <div>
+                            <h3 class="font-semibold text-base" style="color: var(--white);">Enterprise Security</h3>
+                            <p class="text-sm mt-1 leading-relaxed" style="color: var(--gray-mid);">Enkripsi end-to-end, audit keamanan rutin, SOC 2 Type II certified. Lindungi aset dan data pengguna dengan teknologi terbaik.</p>
+                            <a href="#" class="btn-ghost text-xs mt-3 inline-block">Lihat dokumentasi →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== TEAM SECTION ===== -->
+    <section class="py-24" id="tim">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-14">
+                <span class="section-tag" style="border-left: none; border-right: 2px solid var(--accent); padding-left: 0; padding-right: 0.6rem;">Tim Kami</span>
+                <h2 class="playfair font-black text-4xl sm:text-5xl mt-6" style="color: var(--white);">
+                    Dibangun oleh <span style="color: var(--accent);" class="italic">developer</span>,<br class="hidden sm:block"> untuk developer
+                </h2>
+                <p class="mt-4 text-sm" style="color: var(--gray-mid); max-width: 520px; margin-inline: auto;">
+                    Tim kami terdiri dari para engineer berpengalaman yang telah membangun produk di perusahaan-perusahaan teknologi terkemuka dunia.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                <!-- Team Card 1 -->
+                <div class="card-dark rounded-2xl overflow-hidden group">
+                    <div class="img-overlay h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Arif Rahman" class="w-full h-full object-cover" style="filter: grayscale(40%);">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold" style="color: var(--white);">Arif Rahman</h3>
+                        <p class="text-xs mt-1" style="color: var(--accent); font-family: 'Space Mono', monospace;">CEO & Co-Founder</p>
+                        <p class="text-xs mt-2 leading-relaxed" style="color: var(--gray-mid);">Ex-Ethereum Foundation. 8+ tahun di blockchain development.</p>
+                        <div class="flex gap-3 mt-4">
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-github"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-linkedin"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Card 2 -->
+                <div class="card-dark rounded-2xl overflow-hidden group">
+                    <div class="img-overlay h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400" alt="Sari Dewi" class="w-full h-full object-cover" style="filter: grayscale(40%);">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold" style="color: var(--white);">Sari Dewi</h3>
+                        <p class="text-xs mt-1" style="color: var(--accent); font-family: 'Space Mono', monospace;">CTO</p>
+                        <p class="text-xs mt-2 leading-relaxed" style="color: var(--gray-mid);">Ex-Coinbase. Spesialis Solidity dan layer-2 infrastructure.</p>
+                        <div class="flex gap-3 mt-4">
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-github"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-linkedin"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Card 3 -->
+                <div class="card-dark rounded-2xl overflow-hidden group">
+                    <div class="img-overlay h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400" alt="Budi Santoso" class="w-full h-full object-cover" style="filter: grayscale(40%);">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold" style="color: var(--white);">Budi Santoso</h3>
+                        <p class="text-xs mt-1" style="color: var(--accent); font-family: 'Space Mono', monospace;">Head of Security</p>
+                        <p class="text-xs mt-2 leading-relaxed" style="color: var(--gray-mid);">Ex-Chainalysis. Ahli smart contract auditing dan DeFi security.</p>
+                        <div class="flex gap-3 mt-4">
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-github"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-linkedin"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Card 4 -->
+                <div class="card-dark rounded-2xl overflow-hidden group">
+                    <div class="img-overlay h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400" alt="Maya Putri" class="w-full h-full object-cover" style="filter: grayscale(40%);">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold" style="color: var(--white);">Maya Putri</h3>
+                        <p class="text-xs mt-1" style="color: var(--accent); font-family: 'Space Mono', monospace;">Head of DevRel</p>
+                        <p class="text-xs mt-2 leading-relaxed" style="color: var(--gray-mid);">Ex-Polygon. Membangun komunitas developer 100K+ di Asia.</p>
+                        <div class="flex gap-3 mt-4">
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-github"></i></a>
+                            <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors text-sm"><i class="bi bi-linkedin"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== PRICING SECTION ===== -->
+    <section class="py-24" id="harga">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-14">
+                <span class="section-tag">Harga</span>
+                <h2 class="playfair font-black text-4xl sm:text-5xl mt-6" style="color: var(--white);">Pilih paket<br>yang tepat untukmu</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <!-- Free Plan -->
+                <div class="card-dark rounded-2xl p-7 flex flex-col gap-5">
+                    <div>
+                        <span class="badge">Starter</span>
+                        <div class="mt-4">
+                            <span class="playfair text-4xl font-black" style="color: var(--white);">Rp 0</span>
+                            <span class="text-xs ml-2" style="color: var(--gray-mid);">/bulan</span>
+                        </div>
+                        <p class="text-xs mt-2" style="color: var(--gray-mid);">Sempurna untuk memulai proyek Web3 pertama kamu.</p>
+                    </div>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: var(--gray-mid);">
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> 1,000 API calls/bulan</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> 2 Smart Contract Deploy</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Ethereum & Polygon</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Community support</li>
+                        <li class="flex items-center gap-2 opacity-40"><i class="bi bi-x"></i> Analytics Dashboard</li>
+                        <li class="flex items-center gap-2 opacity-40"><i class="bi bi-x"></i> Dedicated support</li>
+                    </ul>
+                    <a href="#" class="btn-secondary py-3 rounded-full text-center text-xs mt-auto">Mulai Gratis</a>
+                </div>
+
+                <!-- Pro Plan (highlighted) -->
+                <div class="rounded-2xl p-7 flex flex-col gap-5 relative" style="background: var(--accent); border: 1px solid var(--accent);">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span class="text-xs font-bold px-4 py-1 rounded-full mono" style="background: var(--black); color: var(--accent);">★ PALING POPULER</span>
+                    </div>
+                    <div>
+                        <span class="badge" style="background: rgba(0,0,0,0.1); color: var(--black); border-color: rgba(0,0,0,0.2);">Pro</span>
+                        <div class="mt-4">
+                            <span class="playfair text-4xl font-black" style="color: var(--black);">Rp 299K</span>
+                            <span class="text-xs ml-2" style="color: rgba(0,0,0,0.6);">/bulan</span>
+                        </div>
+                        <p class="text-xs mt-2" style="color: rgba(0,0,0,0.7);">Untuk developer dan tim yang serius membangun produk.</p>
+                    </div>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: rgba(0,0,0,0.75);">
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> 100,000 API calls/bulan</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> Unlimited Smart Contract</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> 5 Blockchain Networks</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> Analytics Dashboard</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> Priority email support</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check font-bold"></i> Custom Webhooks</li>
+                    </ul>
+                    <a href="#" class="py-3 rounded-full text-center text-xs font-bold mt-auto mono" style="background: var(--black); color: var(--accent);">Mulai Pro →</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="card-dark rounded-2xl p-7 flex flex-col gap-5">
+                    <div>
+                        <span class="badge">Enterprise</span>
+                        <div class="mt-4">
+                            <span class="playfair text-4xl font-black" style="color: var(--white);">Custom</span>
+                        </div>
+                        <p class="text-xs mt-2" style="color: var(--gray-mid);">Untuk perusahaan dengan kebutuhan skala besar dan SLA khusus.</p>
+                    </div>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: var(--gray-mid);">
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Unlimited API calls</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Dedicated infrastructure</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> All Blockchain Networks</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Custom SLA & Uptime</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> 24/7 Dedicated support</li>
+                        <li class="flex items-center gap-2"><i class="bi bi-check" style="color: var(--accent);"></i> Security audit included</li>
+                    </ul>
+                    <a href="#" class="btn-secondary py-3 rounded-full text-center text-xs mt-auto">Hubungi Kami</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== BLOG SECTION ===== -->
+    <section class="py-24" id="blog">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-12">
+                <div>
+                    <span class="section-tag">Blog & Insights</span>
+                    <h2 class="playfair font-black text-4xl mt-4" style="color: var(--white);">Artikel terbaru</h2>
+                </div>
+                <a href="#" class="btn-secondary py-2 px-5 rounded-full text-xs whitespace-nowrap">Semua Artikel →</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <a href="#" class="card-dark rounded-2xl overflow-hidden group block">
+                    <div class="img-overlay h-44 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600" alt="True Ownership Web3" class="w-full h-full object-cover" style="filter: saturate(0.5) brightness(0.75);">
+                    </div>
+                    <div class="p-5 flex flex-col gap-3">
+                        <span class="badge">Web3</span>
+                        <h3 class="playfair font-bold text-lg leading-snug" style="color: var(--white);">True Ownership di Era Web3</h3>
+                        <p class="text-xs leading-relaxed" style="color: var(--gray-mid);">Data, aset, dan identitas digital sepenuhnya milikmu. Dengan Web3, tidak ada lagi intermediaries yang mengontrol hidupmu online.</p>
+                        <span class="btn-ghost text-xs inline-block mt-1">Baca selengkapnya →</span>
+                    </div>
+                </a>
+
+                <a href="#" class="card-dark rounded-2xl overflow-hidden group block">
+                    <div class="img-overlay h-44 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600" alt="Decentralized Security" class="w-full h-full object-cover" style="filter: saturate(0.5) brightness(0.75);">
+                    </div>
+                    <div class="p-5 flex flex-col gap-3">
+                        <span class="badge">Security</span>
+                        <h3 class="playfair font-bold text-lg leading-snug" style="color: var(--white);">Decentralized & Secure: Masa Depan Keamanan Data</h3>
+                        <p class="text-xs leading-relaxed" style="color: var(--gray-mid);">Blockchain menghilangkan kebutuhan akan perantara, menjadikannya trustless, transparan, dan tahan terhadap sensor.</p>
+                        <span class="btn-ghost text-xs inline-block mt-1">Baca selengkapnya →</span>
+                    </div>
+                </a>
+
+                <a href="#" class="card-dark rounded-2xl overflow-hidden group block">
+                    <div class="img-overlay h-44 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" alt="Developer Tools" class="w-full h-full object-cover" style="filter: saturate(0.5) brightness(0.75);">
+                    </div>
+                    <div class="p-5 flex flex-col gap-3">
+                        <span class="badge">Dev Tools</span>
+                        <h3 class="playfair font-bold text-lg leading-snug" style="color: var(--white);">10 Tools Web3 yang Wajib Dikuasai Developer Indonesia</h3>
+                        <p class="text-xs leading-relaxed" style="color: var(--gray-mid);">Dari Hardhat hingga The Graph, inilah toolkit esensial yang digunakan developer Web3 profesional setiap harinya.</p>
+                        <span class="btn-ghost text-xs inline-block mt-1">Baca selengkapnya →</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== CTA SECTION ===== -->
+    <section class="py-24" id="mulai">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="rounded-3xl p-10 sm:p-16 text-center relative overflow-hidden" style="background: var(--card-bg); border: 1px solid rgba(200,245,66,0.2);">
+                <!-- BG glow -->
+                <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(200,245,66,0.07) 0%, transparent 70%);"></div>
+
+                <span class="section-tag" style="border-left: none; border-right: 2px solid var(--accent); padding-left: 0; padding-right: 0.6rem;">Mulai Sekarang</span>
+                <h2 class="playfair font-black text-4xl sm:text-6xl mt-6 leading-tight" style="color: var(--white);">
+                    Siap membangun<br>masa depan <span style="color: var(--accent);" class="italic">Web3</span>?
+                </h2>
+                <p class="mt-4 text-sm" style="color: var(--gray-mid); max-width: 460px; margin-inline: auto;">
+                    Bergabunglah dengan 5,000+ developer yang sudah menggunakan Daiva untuk membangun dApps mereka. Gratis untuk memulai.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center mt-10">
+                    <a href="#" class="btn-primary py-4 px-10 rounded-full text-sm animate-pulse-glow">
+                        Daftar Gratis — Tidak Perlu Kartu Kredit
+                    </a>
+                    <a href="#" class="btn-secondary py-4 px-8 rounded-full text-sm">
+                        <i class="bi bi-play-circle mr-1"></i> Tonton Demo
+                    </a>
+                </div>
+                <p class="mono text-xs mt-6" style="color: var(--gray-mid); letter-spacing: 0.05em;">Trusted by developers from</p>
+                <div class="flex flex-wrap gap-6 justify-center items-center mt-4 opacity-40">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Firebase_Logo.svg/1280px-Firebase_Logo.svg.png" alt="Firebase" class="h-5 grayscale brightness-200">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Stripe_Logo%2C_revised_2016.svg/2560px-Stripe_Logo%2C_revised_2016.svg.png" alt="Stripe" class="h-4 grayscale brightness-200">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/1200px-Google_2015_logo.svg.png" alt="Google" class="h-4 grayscale brightness-200">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="py-12" style="border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <a href="#" class="playfair font-bold text-xl" style="color: var(--white);">Daiva <span style="color: var(--accent);">///</span></a>
+                    <p class="text-xs mt-3 leading-relaxed" style="color: var(--gray-mid); max-width: 220px;">Platform Web3 terdepan untuk developer yang membangun masa depan internet.</p>
+                    <div class="flex gap-4 mt-5">
+                        <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors"><i class="bi bi-github"></i></a>
+                        <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors"><i class="bi bi-discord"></i></a>
+                        <a href="#" style="color: var(--gray-mid);" class="hover:text-white transition-colors"><i class="bi bi-slack"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mono text-xs font-bold mb-4" style="color: var(--white); letter-spacing: 0.1em; text-transform: uppercase;">Platform</h4>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: var(--gray-mid);">
+                        <li><a href="#" class="hover:text-white transition-colors">Wallet Connect</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Smart Contracts</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Analytics</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">SDK & API</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Security</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="mono text-xs font-bold mb-4" style="color: var(--white); letter-spacing: 0.1em; text-transform: uppercase;">Developer</h4>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: var(--gray-mid);">
+                        <li><a href="#" class="hover:text-white transition-colors">Dokumentasi</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Playground</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Changelog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Status</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="mono text-xs font-bold mb-4" style="color: var(--white); letter-spacing: 0.1em; text-transform: uppercase;">Perusahaan</h4>
+                    <ul class="flex flex-col gap-2 text-xs" style="color: var(--gray-mid);">
+                        <li><a href="#tentang" class="hover:text-white transition-colors">Tentang Kami</a></li>
+                        <li><a href="#blog" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#tim" class="hover:text-white transition-colors">Tim</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Karir</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Kontak</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="divider mb-8"></div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="mono text-xs" style="color: var(--gray-mid);">© 2025 Daiva Platform. All rights reserved.</p>
+                <div class="flex gap-6 text-xs mono" style="color: var(--gray-mid);">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
